@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Smooth theme transition for premium feel */
+*, *::before, *::after {
+  transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+              border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+              color 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+              box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* High-Contrast Light Mode Overrides for daytime study */
+html.light {
+  color-scheme: light;
+}
+
+html.light body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+html.light {
+  /* Generic element background overrides */
+  .bg-slate-950,
+  .bg-slate-900,
+  #about-us-section,
+  #farewell-promo,
+  #ai-qna-homepage-section,
+  #success-stories-section,
+  #courses-catalog-section,
+  #bookstore-section,
+  #logiclab-section,
+  #student-portal-section,
+  #admin-panel-section {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+  }
+
+  /* Specific body backgrounds for high-contrast slate-50/100 layout */
+  div[class*="bg-slate-950"] {
+    background-color: #f8fafc !important;
+  }
+
+  /* Inner elements */
+  .bg-slate-900\/95, 
+  .bg-slate-900\/60, 
+  .bg-slate-900\/80, 
+  .bg-slate-950\/40, 
+  .bg-slate-950\/20, 
+  .bg-slate-900\/40,
+  .bg-slate-950\/80,
+  .bg-slate-900\/50,
+  .bg-slate-950\/60,
+  .bg-slate-800\/80,
+  .bg-slate-800\/50,
+  .bg-slate-800\/40 {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  /* Rich Card Layout styling (pure high contrast shadows) */
+  .border, .border-slate-800, .border-slate-800\/80, .border-slate-800\/60, .border-slate-700, .border-slate-700\/40 {
+    border-color: #cbd5e1 !important;
+  }
+
+  /* Shadow enhancements for cards on light backgrounds */
+  div[class*="bg-slate-900"], div[class*="bg-slate-950"], section {
+    box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -1px rgba(15, 23, 42, 0.03) !important;
+  }
+
+  /* Text elements color mapping */
+  .text-white, 
+  .text-slate-100, 
+  .text-slate-200, 
+  .text-slate-300, 
+  .text-slate-100\/90,
+  h1, h2, h3, h4, h5, h6 {
+    color: #0f172a !important;
+  }
+
+  .text-slate-400, 
+  .text-slate-500,
+  p {
+    color: #334155 !important;
+  }
+
+  /* Important study accents */
+  .text-cyan-400, 
+  .text-cyan-300,
+  .text-indigo-400, 
+  .text-indigo-300, 
+  .text-emerald-400,
+  .text-emerald-300 {
+    color: #4f46e5 !important; /* Switch neon cyan/green to clear indigo for legibility */
+  }
+
+  /* Keep brand logo color gradients beautiful and legible */
+  span.bg-clip-text {
+    background-image: linear-gradient(to right, #0891b2, #4f46e5, #059669) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+  }
+
+  /* Header styles */
+  header, header.sticky {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  header button {
+    color: #334155 !important;
+  }
+
+  header button:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  /* Active navigation items remain bright indigo */
+  header button[class*="bg-indigo-600"] {
+    background-color: #4f46e5 !important;
+    color: #ffffff !important;
+  }
+
+  /* Specific mobile banner fixes */
+  #announcement-banner-container {
+    background-color: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  /* Banner content container */
+  #announcement-banner-container div[class*="bg-amber-950"],
+  #announcement-banner-container div[class*="bg-red-950"],
+  #announcement-banner-container div[class*="bg-slate-900"],
+  #announcement-banner-container div[class*="bg-slate-950"] {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  /* Forms and Controls */
+  input, textarea, select {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Logic Lab Code editor colors for clear daylight screen visibility */
+  pre, code, .font-mono {
+    background-color: #f1f5f9 !important;
+    color: #020617 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  /* CEO profile cards backgrounds */
+  #ceo-card {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  #ceo-card span, #ceo-card p {
+    color: #334155 !important;
+  }
+
+  /* Dialogue Box Modals */
+  .fixed.inset-0.bg-black\/85, .fixed.inset-0.bg-black\/75 {
+    background-color: rgba(15, 23, 42, 0.4) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+
+  /* Mastery hub streak stats and inputs */
+  .bg-slate-900\/40 {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  /* Announcement toggle banner wrapper */
+  #announcement-banner-container button,
+  #announcement-banner-container a {
+    color: #020617 !important;
+  }
+
+  /* Reset buttons bg classes where default slate backgrounds make text unreadable */
+  button[class*="bg-slate-800"] {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  button[class*="bg-slate-800"]:hover {
+    background-color: #cbd5e1 !important;
+  }
+
+  /* Specific elements background adjustments */
+  .bg-indigo-600\/10 {
+    background-color: #e0e7ff !important;
+    color: #4338ca !important;
+  }
+
+  /* Make sure standard alerts or boxes look gorgeous */
+  .bg-red-500\/10 {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+  }
+
+  .bg-amber-500\/10 {
+    background-color: #fef3c7 !important;
+    color: #92400e !important;
+  }
+
+  .bg-emerald-500\/10 {
+    background-color: #d1fae5 !important;
+    color: #065f46 !important;
+  }
+
+  .bg-cyan-500\/10 {
+    background-color: #ecfeff !important;
+    color: #155e75 !important;
+  }
+
+  /* Footer styling overrides */
+  footer {
+    background-color: #f8fafc !important;
+    border-top: 1px solid #cbd5e1 !important;
+    color: #475569 !important;
+  }
+
+  footer span, footer p {
+    color: #0f172a !important;
+  }
+}

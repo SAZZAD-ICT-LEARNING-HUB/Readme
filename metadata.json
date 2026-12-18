@@ -1,0 +1,11 @@
+{
+  "name": "Sazzad ICT Learning HUB",
+  "description": "Complete HSC ICT Learning Platform for HSC 2026, 2027 & 2028 Batches with AI Q&A Studio, Code Lab, and Admission Portal.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,244 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 1. Student Schema Validation
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'phone', 'rollNo', 'admissionStatus', 'enrolledCourseId', 'createdAt'])
+        && data.keys().size() >= 8
+        && data.keys().size() <= 20
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 150
+        && data.phone is string && data.phone.size() > 0 && data.phone.size() <= 20
+        && data.rollNo is string && data.rollNo.size() > 0 && data.rollNo.size() <= 50
+        && data.admissionStatus is string && (data.admissionStatus == 'Pending' || data.admissionStatus == 'Active')
+        && data.enrolledCourseId is string && data.enrolledCourseId.size() <= 50
+        && data.createdAt is string && data.createdAt.size() <= 50
+        && (!data.keys().hasAny(['role']) || (data.role is string && (data.role == 'Student' || data.role == 'Guardian')))
+        && (!data.keys().hasAny(['batch']) || (data.batch is string && data.batch.size() <= 50))
+        && (!data.keys().hasAny(['paymentMethod']) || (data.paymentMethod is string && (data.paymentMethod == 'bkash' || data.paymentMethod == 'nagad' || data.paymentMethod == 'rocket' || data.paymentMethod == 'card' || data.paymentMethod == '')))
+        && (!data.keys().hasAny(['paymentTxnId']) || (data.paymentTxnId is string && data.paymentTxnId.size() <= 100))
+        && (!data.keys().hasAny(['paidAmount']) || (data.paidAmount is number))
+        && (!data.keys().hasAny(['paymentDate']) || (data.paymentDate is string && data.paymentDate.size() <= 50))
+        && (!data.keys().hasAny(['internalNotes']) || (data.internalNotes is list && data.internalNotes.size() <= 100))
+        && (!data.keys().hasAny(['quizScores']) || (data.quizScores is list && data.quizScores.size() <= 100))
+        && (!data.keys().hasAny(['payments']) || (data.payments is list && data.payments.size() <= 100));
+    }
+
+    // 2. Class Schedule Validation
+    function isValidSchedule(data) {
+      return data.keys().hasAll(['id', 'courseId', 'topic', 'date', 'time', 'status', 'meetingLink'])
+        && data.keys().size() >= 7 && data.keys().size() <= 10
+        && data.id is string && data.id.size() <= 128
+        && data.courseId is string && data.courseId.size() <= 50
+        && data.topic is string && data.topic.size() > 0 && data.topic.size() <= 200
+        && data.date is string && data.date.size() <= 50
+        && data.time is string && data.time.size() <= 50
+        && data.status is string && (data.status == 'Upcoming' || data.status == 'Live' || data.status == 'Completed')
+        && data.meetingLink is string && data.meetingLink.size() <= 500;
+    }
+
+    // 3. Grade Record Validation
+    function isValidGrade(data) {
+      return data.keys().hasAll(['id', 'studentId', 'courseId', 'chapterNo', 'chapterTitle', 'score', 'remarks', 'gradedBy', 'date'])
+        && data.keys().size() >= 9 && data.keys().size() <= 12
+        && data.id is string && data.id.size() <= 128
+        && data.studentId is string && data.studentId.size() <= 128
+        && data.courseId is string && data.courseId.size() <= 50
+        && data.chapterNo is number && data.chapterNo >= 1 && data.chapterNo <= 6
+        && data.chapterTitle is string && data.chapterTitle.size() > 0 && data.chapterTitle.size() <= 200
+        && data.score is number && data.score >= 0 && data.score <= 100
+        && data.remarks is string && data.remarks.size() <= 500
+        && data.gradedBy is string && data.gradedBy.size() <= 100
+        && data.date is string && data.date.size() <= 50;
+    }
+
+    // 4. Attendance Record Validation
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'courseId', 'date', 'presentStudents'])
+        && data.keys().size() >= 4 && data.keys().size() <= 6
+        && data.id is string && data.id.size() <= 128
+        && data.courseId is string && data.courseId.size() <= 50
+        && data.date is string && data.date.size() <= 50
+        && data.presentStudents is list
+        && data.presentStudents.size() <= 200;
+    }
+
+    // 5. Farewell Message Validation
+    function isValidFarewellMessage(data) {
+      return data.keys().hasAll(['id', 'name', 'batch', 'text', 'createdAt'])
+        && data.keys().size() >= 5 && data.keys().size() <= 8
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.batch is string && data.batch.size() > 0 && data.batch.size() <= 50
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 1000
+        && data.createdAt is string && data.createdAt.size() <= 100;
+    }
+
+    // 6. Board Achiever Validation
+    function isValidBoardAchiever(data) {
+      return data.keys().hasAll(['id', 'name', 'college', 'passingYear', 'board', 'ictMarks', 'createdAt'])
+        && data.keys().size() >= 7 && data.keys().size() <= 10
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.college is string && data.college.size() > 0 && data.college.size() <= 150
+        && data.passingYear is number && data.passingYear >= 2000 && data.passingYear <= 2030
+        && data.board is string && data.board.size() > 0 && data.board.size() <= 50
+        && data.ictMarks is number && data.ictMarks >= 0 && data.ictMarks <= 100
+        && data.createdAt is string && data.createdAt.size() <= 100;
+    }
+
+    // 7. ICT Question Validation
+    function isValidIctQuestion(data) {
+      return data.keys().hasAll(['id', 'chapterNo', 'type', 'questionText', 'createdAt'])
+        && data.keys().size() >= 5
+        && data.keys().size() <= 10
+        && data.id is string && data.id.size() <= 128
+        && data.chapterNo is number && data.chapterNo >= 1 && data.chapterNo <= 6
+        && data.type is string && (data.type == 'MCQ' || data.type == 'Knowledge' || data.type == 'Understanding' || data.type == 'Application')
+        && data.questionText is string && data.questionText.size() > 0 && data.questionText.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() <= 100
+        && (!data.keys().hasAny(['marks']) || (data.marks is number))
+        && (!data.keys().hasAny(['options']) || (data.options is list))
+        && (!data.keys().hasAny(['correctOptionIndex']) || (data.correctOptionIndex is number));
+    }
+
+    // 8. Qna Feedback Validation
+    function isValidQnaFeedback(data) {
+      return data.keys().hasAll(['id', 'questionText', 'rating', 'studentId', 'studentName', 'chapterNo', 'createdAt'])
+        && data.keys().size() >= 7 && data.keys().size() <= 10
+        && data.id is string && data.id.size() <= 128
+        && data.questionText is string && data.questionText.size() > 0 && data.questionText.size() <= 2000
+        && data.rating is string && (data.rating == 'up' || data.rating == 'down')
+        && data.studentId is string && data.studentId.size() <= 128
+        && data.studentName is string && data.studentName.size() <= 150
+        && data.chapterNo is number && data.chapterNo >= 1 && data.chapterNo <= 6
+        && data.createdAt is string && data.createdAt.size() <= 100;
+    }
+
+    // 9. Video Analysis Validation
+    function isValidVideoAnalysis(data) {
+      return data.keys().hasAll(['id', 'videoUrl', 'videoTitle', 'summary', 'keyMoments', 'flashcards', 'marketingHighlights', 'createdAt'])
+        && data.keys().size() >= 8
+        && data.keys().size() <= 12
+        && data.id is string && data.id.size() <= 128
+        && data.videoUrl is string && data.videoUrl.size() > 0 && data.videoUrl.size() <= 1000
+        && data.videoTitle is string && data.videoTitle.size() > 0 && data.videoTitle.size() <= 500
+        && data.summary is string && data.summary.size() > 0
+        && data.keyMoments is list
+        && data.flashcards is list
+        && data.marketingHighlights is list
+        && data.createdAt is string && data.createdAt.size() <= 100
+        && (!data.keys().hasAny(['chapterNo']) || (data.chapterNo is number))
+        && (!data.keys().hasAny(['analyzedBy']) || (data.analyzedBy is string));
+    }
+
+    // 10. Leaderboard Entry Validation
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['studentId', 'studentName', 'questionsAnswered', 'accuracy', 'lastUpdated'])
+        && data.keys().size() >= 5 && data.keys().size() <= 8
+        && data.studentId is string && data.studentId.size() <= 128
+        && data.studentName is string && data.studentName.size() > 0 && data.studentName.size() <= 150
+        && data.questionsAnswered is number && data.questionsAnswered >= 0 && data.questionsAnswered <= 100000
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.lastUpdated is string && data.lastUpdated.size() <= 100
+        && (!data.keys().hasAny(['rollNo']) || (data.rollNo is string && data.rollNo.size() <= 50));
+    }
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Students Collection Rules
+    match /students/{studentId} {
+      allow read: if true;
+      allow create: if isValidId(studentId) && isValidStudent(incoming());
+      allow update: if isValidId(studentId) && isValidStudent(incoming());
+      allow delete: if false;
+    }
+
+    // Schedules Collection Rules
+    match /schedules/{scheduleId} {
+      allow read: if true;
+      allow create: if isValidId(scheduleId) && isValidSchedule(incoming());
+      allow update: if isValidId(scheduleId) && isValidSchedule(incoming());
+      allow delete: if false;
+    }
+
+    // Grades Collection Rules
+    match /grades/{gradeId} {
+      allow read: if true;
+      allow create: if isValidId(gradeId) && isValidGrade(incoming());
+      allow update: if isValidId(gradeId) && isValidGrade(incoming());
+      allow delete: if false;
+    }
+
+    // Attendance Collection Rules
+    match /attendance/{attendanceId} {
+      allow read: if true;
+      allow create: if isValidId(attendanceId) && isValidAttendance(incoming());
+      allow update: if isValidId(attendanceId) && isValidAttendance(incoming());
+      allow delete: if false;
+    }
+
+    // Farewell Messages Collection Rules
+    match /farewell_messages/{messageId} {
+      allow read: if true;
+      allow create: if isValidId(messageId) && isValidFarewellMessage(incoming());
+      allow update, delete: if false;
+    }
+
+    // Board Achievers Collection Rules
+    match /board_achievers/{achieverId} {
+      allow read: if true;
+      allow create: if isValidId(achieverId) && isValidBoardAchiever(incoming());
+      allow update: if isValidId(achieverId) && isValidBoardAchiever(incoming());
+      allow delete: if false;
+    }
+
+    // ICT Questions Collection Rules
+    match /ict_questions/{questionId} {
+      allow read: if true;
+      allow create: if isValidId(questionId) && isValidIctQuestion(incoming());
+      allow update: if isValidId(questionId) && isValidIctQuestion(incoming());
+      allow delete: if isValidId(questionId);
+    }
+
+    // Qna Feedback Collection Rules
+    match /qna_feedback/{feedbackId} {
+      allow read: if true;
+      allow create: if isValidId(feedbackId) && isValidQnaFeedback(incoming());
+      allow update, delete: if false;
+    }
+
+    // Video Analyses Collection Rules
+    match /video_analyses/{analysisId} {
+      allow read: if true;
+      allow create: if isValidId(analysisId) && isValidVideoAnalysis(incoming());
+      allow update: if false;
+      allow delete: if isValidId(analysisId);
+    }
+
+    // Leaderboard Collection Rules
+    match /leaderboard/{studentId} {
+      allow read: if true;
+      allow create, update: if isValidId(studentId) && isValidLeaderboardEntry(incoming());
+      allow delete: if false;
+    }
+  }
+}

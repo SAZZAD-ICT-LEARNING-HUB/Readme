@@ -1,0 +1,359 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Student registration and admission status details",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique student ID"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Full name of the student"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Phone/Contact number"
+        },
+        "rollNo": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Assigned institutional Roll No"
+        },
+        "admissionStatus": {
+          "type": "string",
+          "enum": ["Pending", "Active"],
+          "description": "Admission status of the student"
+        },
+        "enrolledCourseId": {
+          "type": "string",
+          "description": "Course ID of the student enrollment"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["bkash", "nagad", "rocket", "card", ""],
+          "description": "Selected SSL Commerz payment method"
+        },
+        "paymentTxnId": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "SSL Commerz Transaction reference ID"
+        },
+        "paidAmount": {
+          "type": "number",
+          "description": "The exact fee paid in BDT"
+        },
+        "paymentDate": {
+          "type": "string",
+          "description": "Date of completed payment"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp in ISO or date format"
+        }
+      },
+      "required": ["id", "name", "email", "phone", "rollNo", "admissionStatus", "enrolledCourseId", "createdAt"]
+    },
+    "ClassSchedule": {
+      "title": "ClassSchedule",
+      "description": "A scheduled class session for Sazzad ICT Learning HUB",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique schedule ID"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "ID of the target course"
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Topic or lesson name"
+        },
+        "date": {
+          "type": "string",
+          "description": "Class date"
+        },
+        "time": {
+          "type": "string",
+          "description": "Class scheduled time"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Upcoming", "Live", "Completed"],
+          "description": "Session status"
+        },
+        "meetingLink": {
+          "type": "string",
+          "description": "Class online meeting URL"
+        }
+      },
+      "required": ["id", "courseId", "topic", "date", "time", "status", "meetingLink"]
+    },
+    "GradeRecord": {
+      "title": "GradeRecord",
+      "description": "HSC ICT Chapter Evaluation Exam grade sheets",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique grade entry ID"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Target student ID"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Course ID"
+        },
+        "chapterNo": {
+          "type": "number",
+          "description": "HSC ICT Chapter number"
+        },
+        "chapterTitle": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Name/Title of Chapter evaluated"
+        },
+        "score": {
+          "type": "number",
+          "description": "Numeric exam score (Max 100)"
+        },
+        "remarks": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Detailed remarks by instructor"
+        },
+        "gradedBy": {
+          "type": "string",
+          "description": "Instructor or Admin who graded this record"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date evaluated"
+        }
+      },
+      "required": ["id", "studentId", "courseId", "chapterNo", "chapterTitle", "score", "remarks", "gradedBy", "date"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily student class attendance logging",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique key (e.g. courseId_date)"
+        },
+        "courseId": {
+          "type": "string",
+          "description": "Associated course ID"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of attendance check"
+        },
+        "presentStudents": {
+          "type": "array",
+          "description": "List of student IDs marked present"
+        }
+      },
+      "required": ["id", "courseId", "date", "presentStudents"]
+    },
+    "FarewellMessage": {
+      "title": "FarewellMessage",
+      "description": "Student farewell messages and greetings",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique message ID"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Sender name"
+        },
+        "batch": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Academic batch (e.g., HSC 26)"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Greeting or memory content"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation ISO timestamp"
+        }
+      },
+      "required": ["id", "name", "batch", "text", "createdAt"]
+    },
+    "BoardAchiever": {
+      "title": "BoardAchiever",
+      "description": "Board exam top scorers in ICT",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique record ID"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Student's full name"
+        },
+        "college": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "College name"
+        },
+        "passingYear": {
+          "type": "number",
+          "description": "HSC passing year"
+        },
+        "board": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Education board"
+        },
+        "ictMarks": {
+          "type": "number",
+          "description": "ICT final exam marks"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp"
+        }
+      },
+      "required": ["id", "name", "college", "passingYear", "board", "ictMarks", "createdAt"]
+    },
+    "IctQuestion": {
+      "title": "IctQuestion",
+      "description": "Chapter wise standard or admin-created questions",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique record ID"
+        },
+        "chapterNo": {
+          "type": "number",
+          "description": "HSC ICT Chapter No (1 to 6)"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["MCQ", "Knowledge", "Understanding", "Application"],
+          "description": "Type of the question"
+        },
+        "questionText": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "The question content"
+        },
+        "marks": {
+          "type": "number",
+          "description": "Optional marks for the question"
+        },
+        "options": {
+          "type": "array",
+          "description": "Optional multiple choice options"
+        },
+        "correctOptionIndex": {
+          "type": "number",
+          "description": "Optional correct index for MCQ"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp"
+        }
+      },
+      "required": ["id", "chapterNo", "type", "questionText", "createdAt"]
+    },
+    "QnaFeedback": {
+      "title": "QnaFeedback",
+      "description": "Student feedback ratings on AI-generated questions and answers",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique record ID"
+        },
+        "questionText": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "The question or query being rated"
+        },
+        "rating": {
+          "type": "string",
+          "enum": ["up", "down"],
+          "description": "Feedback rating"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "ID of the student giving feedback"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Name of the student giving feedback"
+        },
+        "chapterNo": {
+          "type": "number",
+          "description": "HSC ICT Chapter No (1 to 6)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of creation"
+        }
+      },
+      "required": ["id", "questionText", "rating", "studentId", "studentName", "chapterNo", "createdAt"]
+    }
+  },
+  "firestore": {
+    "students": {
+      "schema": "Student",
+      "description": "Student admissions and info profiles"
+    },
+    "schedules": {
+      "schema": "ClassSchedule",
+      "description": "Live and scheduled online class links"
+    },
+    "grades": {
+      "schema": "GradeRecord",
+      "description": "Student marks and exam performance reports"
+    },
+    "attendance": {
+      "schema": "AttendanceRecord",
+      "description": "Daily roll calls"
+    },
+    "farewell_messages": {
+      "schema": "FarewellMessage",
+      "description": "Heartfelt farewell messages shared by students"
+    },
+    "board_achievers": {
+      "schema": "BoardAchiever",
+      "description": "Board exam top scorers and achievements"
+    },
+    "ict_questions": {
+      "schema": "IctQuestion",
+      "description": "HSC ICT Chapter wise board standard questions"
+    },
+    "qna_feedback": {
+      "schema": "QnaFeedback",
+      "description": "Student thumbs up/down feedback ratings on AI-generated responses"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Sazzad ICT Learning HUB",
+  "short_name": "Sazzad ICT",
+  "description": "Complete HSC ICT Learning Platform for HSC 2026, 2027 & 2028 Batches",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "/assets/aistudio/logo_9a2cc00c.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/assets/aistudio/logo_9a2cc00c.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
